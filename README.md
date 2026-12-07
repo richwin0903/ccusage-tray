@@ -8,12 +8,12 @@ CCUsage Tray 基于 [ccusage](https://github.com/ccusage/ccusage) 与原生本�
 
 macOS 顶部菜单栏实时显示今日累计费用：
 
-![CCUsage Tray in the macOS menu bar](docs/images/macos-menubar.png)
+![CCUsage Tray in the macOS menu bar](docs/images/menubar-v05.png)
 
 点击图标展开面板，查看今日概览、各主力模型的 `5h / 今日 / 7d` 消耗对比、最近 7 天每日趋势与参考配额余量：
 
 <p align="center">
-  <img src="docs/images/macos-dashboard.png" alt="CCUsage Tray dashboard on macOS" width="440">
+  <img src="docs/images/dashboard-v05.png" alt="CCUsage Tray dashboard on macOS" width="440">
 </p>
 
 ## 功能特性
