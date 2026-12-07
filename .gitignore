@@ -1,0 +1,15 @@
+.DS_Store
+.swiftpm/
+.build/
+build/
+release/
+.tools/
+
+windows/bin/
+windows/obj/
+windows/dist/
+windows/vendor/
+
+*.pdb
+*.user
+*.suo
