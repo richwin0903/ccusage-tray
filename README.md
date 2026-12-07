@@ -73,10 +73,12 @@ Windows 托盘版位于 `windows/`，展示今日费用、Tokens 与近 7 天趋
 ./windows/build-windows.sh
 ```
 
-## 第三方组件与致谢
+## 贡献者与致谢
 
-- [ccusage](https://github.com/ccusage/ccusage)：MIT License。特别感谢 [ryoppippi](https://github.com/ryoppippi) 及所有贡献者在多 Coding Agent 本地日志解析与计价上的开源工作。
-- [Claude AI symbol](https://commons.wikimedia.org/wiki/File:Claude_AI_symbol.svg)：CC0 1.0；Claude 名称及标志受 Anthropic 商标权保护。本项目与 Anthropic、OpenAI 或 Google 无关联。
+- **贡献者**：[@richwin0903](https://github.com/richwin0903)、**Claude**（Claude Code）、**GPT**（OpenAI Codex）与 **Gemini**（Google Antigravity）联合设计与开发。
+- **第三方组件**：
+  - [ccusage](https://github.com/ccusage/ccusage)：MIT License。特别感谢 [ryoppippi](https://github.com/ryoppippi) 及所有贡献者在多 Coding Agent 本地日志解析与计价上的开源工作。
+  - [Claude AI symbol](https://commons.wikimedia.org/wiki/File:Claude_AI_symbol.svg)：CC0 1.0；Claude 名称及标志受 Anthropic 商标权保护。本项目与 Anthropic、OpenAI 或 Google 无关联。
 
 欢迎提交 Issue 与 Pull Request。
 
