@@ -1,60 +1,60 @@
 # CCUsage Tray
 
-一个轻量、隐私友好的 Claude Code / Codex / Antigravity 用量查看器。在 macOS 顶部菜单栏或 Windows 任务栏托盘中快速查看今日费用，不必反复打开终端运行统计命令。
+一个轻量、隐私友好的本地 Coding Agent 用量看板，支持 **Claude Code、Codex、Antigravity 与 Gemini CLI**。在 macOS 顶部菜单栏或 Windows 系统托盘中实时查看今日等价消耗，不必反复打开终端运行统计命令。
 
-CCUsage Tray 基于 [ccusage](https://github.com/ccusage/ccusage) 构建桌面可视化外壳，并在 macOS 端直接读取 Antigravity 本地会话日志。它不会上传对话或用量数据，所有统计均在本机完成。
-
-## 为什么做这个项目
-
-ccusage 提供了非常完整的终端用量报告，但日常工作中，我们通常只想随时确认“今天用了多少钱”。本项目把这个最常用的信息放到系统菜单栏或托盘，同时保留最近七天趋势和 Token 明细。
+CCUsage Tray 基于 [ccusage](https://github.com/ccusage/ccusage) 与原生本地日志解析构建。它不会上传任何对话记录、账号凭据或用量数据，所有会话统计均在本机离线完成。
 
 ## 运行效果
 
-macOS 菜单栏直接显示今日费用：
+macOS 顶部菜单栏实时显示今日累计费用：
 
 ![CCUsage Tray in the macOS menu bar](docs/images/macos-menubar.png)
 
-点击后查看今日用量、最近七天趋势与模型费用：
+点击图标展开面板，查看今日概览、各主力模型的 `5h / 今日 / 7d` 消耗对比、最近 7 天每日趋势与参考配额余量：
 
 <p align="center">
-  <img src="docs/images/macos-dashboard.png" alt="CCUsage Tray dashboard on macOS" width="459">
+  <img src="docs/images/macos-dashboard.png" alt="CCUsage Tray dashboard on macOS" width="440">
 </p>
 
-## 功能
+## 功能特性
 
-- macOS 原生菜单栏应用
-- Windows 10/11 x64 系统托盘应用
-- 今日费用、Token 数量、本地 5h / 7d 周期与最近七天按 Agent 拆分的趋势
-- 每个模型独立的 `5h` / `今日` / `7d` 三窗口消耗明细，全部基于本机离线会话日志计算
-- 零风控额度窗口：Codex 直接从本地会话日志读取 `rate_limits` 剩余比例与重置时间；Antigravity 低频调用官方 `agy usage --json` 查询 5h / 7d 剩余配额；Claude 全程仅离线读取本地日志，不读取凭据、不请求在线额度接口
-- 支持 Claude Code、Codex、Gemini CLI 等 ccusage 覆盖的本地日志，以及 macOS 本机 Antigravity（IDE / CLI）会话日志
-- 每 60 秒自动刷新
-- 兼容 Claude Code 的 `usage.iterations[].model: null` 日志：仅在本机近期缓存副本中移除这个可选空字段，保留原始日志、Token 计数和去重信息；缓存随源日志增量更新并自动清理过期历史副本
-- 仅在本机读取最近七天数据
-- 内置 MIT 许可的 ccusage 原生程序，无需 Node.js
-- 自动补价：缺失价格先使用内置官方价目和已保存价目，再限时查询 LiteLLM / models.dev 的同名模型；查到后自动重算并保存，断网时可继续使用缓存
-- 查不到价格时，模型显示「缺价格」、总额标记「费用未完整」，今日菜单栏金额加 `+`；稍后自动重试
+- **多工具本地汇总**：支持 Claude Code、Codex、Gemini CLI 等 `ccusage` 覆盖的本地日志，并在 macOS 端原生增量解析 Antigravity（IDE 与 CLI）的会话日志。
+- **主力模型三窗口看板**：按模型并列展示 **`5h`（近 5 小时滚动） / `今日` / `7d`（近 7 天累计）** 三列等价费用，自动过滤后台审查与轻量子 Agent 等极低占比长尾项，聚焦主力模型水位。
+- **近 7 天每日模型明细**：柱状图展示最近七天每日消耗趋势，鼠标悬停任意日期即可查看当日各主力模型的花费拆分与总 Token 数。
+- **零风控参考余量**：
+  - **Claude**：100% 纯离线读取本机 `.jsonl` 日志，不读取 Keychain / OAuth 凭据，不向官方或第三方发送任何账号查询请求。
+  - **Codex**：纯离线读取本机 `~/.codex/sessions` 日志中已记录的 `rate_limits` 剩余比例与重置时间（自动排除自定义第三方网关会话）。
+  - **Antigravity**：通过官方 CLI `agy usage --json` 低频（10 分钟节流缓存）读取 `5h / 7d` 剩余配额百分比。
+- **公开目录自动补价**：新模型尚未被上游离线表收录时，先匹配内置官方基准价与本地缓存，再限时匿名查询 LiteLLM / `models.dev` 中的 OpenAI / Anthropic / Google 原厂模型单价（含 Antigravity 推理档位自动归一）；仍无价格的模型在列表中明确标记「缺价格」、菜单栏金额加 `+`。
+- **Claude 日志增量兼容**：针对 `ccusage` 拒收 `usage.iterations[].model: null` 的情况，仅在本机近期缓存镜像中剥离该空字段并自动淘汰超过 9 天的陈旧副本，绝不修改原始会话文件。
+- **原生常驻体验**：macOS 14+ 原生 SwiftUI 菜单栏应用（无 Dock 图标，每 60 秒及点开面板时自动刷新，支持睡眠唤醒恢复与外部子进程超时保护）；同时提供 Windows 10/11 x64 轻量托盘版本。
 
-## macOS 构建
+## macOS 构建与运行
 
-需要 macOS 14、Xcode 以及预先安装的 ccusage 20.0.20：
+需要 macOS 14 或更高版本、Xcode（或 Command Line Tools，Swift 6.0）以及本机已安装的 `ccusage`（例如 `npm install -g ccusage`）：
 
 ```bash
 ./build-app.sh
 open build/CCUsage.app
 ```
 
-当前构建脚本打包 Apple Silicon 版本。应用只出现在菜单栏，不显示 Dock 图标。
+若希望构建出自带 `ccusage` 原生可执行文件的独立分发包，可在打包时传入二进制与许可证路径：
 
-## 自动补价
+```bash
+CCUSAGE_BIN=/path/to/ccusage CCUSAGE_LICENSE=/path/to/LICENSE ./build-app.sh
+```
 
-正常刷新仍在本机离线统计。仅当本地用量出现未计价模型且内置价目不足时，才下载公开价目表；不会向价格源发送会话或用量数据。仅按 OpenAI / Anthropic / Google 原厂模型 ID 匹配（含 Antigravity 推理档位映射），不借用相近型号或转售商价格。模型实际使用的缓存 Token 必须也有价格，才会应用自动补价。
+## 自动补价与计费说明
 
-在线结果保存在 `~/Library/Application Support/CCUsageMenuBar/pricing-cache-v1.json`，包含价格来源和更新时间，重启后保留。请求有超时和重试间隔，源不可达时继续展示本地统计；上游开始正常计价后，不再覆盖该模型。
+面板展示的金额是基于本地 Token 记录折算的**等价公开 API 费用**，便于衡量不同订阅工具与各模型在 5 小时和 7 天窗口内的消耗强度。
 
-当前 ccusage 的长上下文覆盖固定在 200K，部分模型实际门槛为 272K。自动补价沿用标准基础档，不把 272K 价格错套到 200K；因此长上下文的估算仍可能偏低。
+正常刷新全程离线运行。仅当本地日志出现未计价模型且内置价目表未覆盖时，才使用无 Cookie 的临时会话下载公开价目表 JSON，不会向价格源发送模型名称或用量数据。在线结果缓存在 `~/Library/Application Support/CCUsageMenuBar/pricing-cache-v1.json`，断网时继续使用上次有效缓存；模型实际使用到的缓存 Token 类别必须同样具备明确单价才会应用补价。
 
-## 日志与补价回归检查
+当前长上下文阶梯（如 >200K 或 >272K 上下文涨价）统一按基础标准档估算，超长会话的实际等价费用可能高于面板数值。
+
+## 回归测试
+
+仓库包含 4 套无副作用回归检查（均在临时沙盒目录内运行，不触碰真实会话日志）：
 
 ```bash
 CCUSAGE_TEST_BIN="$(command -v ccusage)" ./Tests/run-claude-compatibility.sh
@@ -63,33 +63,22 @@ CCUSAGE_TEST_BIN="$(command -v ccusage)" ./Tests/run-automatic-pricing.sh
 ./Tests/run-window-and-quota.sh
 ```
 
-检查日志兼容、价格解析、缓存持久化、断网与重试，以及合成用量的自动重算；不修改真实会话日志。
+覆盖 Claude 空字段兼容与过期副本清理、OpenAI / Anthropic / Google 公开价目解析与缓存退避、Antigravity 档位映射与增量快照、以及 `5h` 本地窗口去重与零风控余量解析。
 
 ## Windows 构建
 
-Windows 项目位于 `windows/`，需要 .NET 8 SDK 和
-`@ccusage/ccusage-win32-x64` 原生程序。详细说明见 `windows/README.md`。
+Windows 托盘版位于 `windows/`，展示今日费用、Tokens 与近 7 天趋势，需要 .NET 8 SDK 与 `@ccusage/ccusage-win32-x64`（详见 `windows/README.md`）：
 
 ```bash
 ./windows/build-windows.sh
 ```
 
-生成的自包含版本无需用户安装 .NET、Node.js 或 ccusage。
+## 第三方组件与致谢
 
-## 第三方组件
+- [ccusage](https://github.com/ccusage/ccusage)：MIT License。特别感谢 [ryoppippi](https://github.com/ryoppippi) 及所有贡献者在多 Coding Agent 本地日志解析与计价上的开源工作。
+- [Claude AI symbol](https://commons.wikimedia.org/wiki/File:Claude_AI_symbol.svg)：CC0 1.0；Claude 名称及标志受 Anthropic 商标权保护。本项目与 Anthropic、OpenAI 或 Google 无关联。
 
-- [ccusage](https://github.com/ccusage/ccusage)：MIT License
-- [Claude AI symbol](https://commons.wikimedia.org/wiki/File:Claude_AI_symbol.svg)：CC0 1.0；Claude 名称及标志可能受 Anthropic 商标权保护
-
-本项目与 Anthropic 没有关联，也未获得 Anthropic 的认可或赞助。
-
-## 致谢
-
-特别感谢 [ryoppippi](https://github.com/ryoppippi) 和所有 ccusage 贡献者。他们完成了本地用量数据发现、模型价格计算以及多种 Coding Agent 的兼容工作；本项目的核心统计能力建立在这些开源成果之上。
-
-也感谢 Swift、SwiftUI、.NET 和开源社区提供的跨平台开发工具。
-
-欢迎提交 Issue、功能建议和 Pull Request。
+欢迎提交 Issue 与 Pull Request。
 
 ## License
 
